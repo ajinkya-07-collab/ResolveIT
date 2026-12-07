@@ -1,6 +1,6 @@
 # Database design
 
-The MySQL database is `resolveit_db`. Flyway creates and evolves the schema. Use MySQL integration tests with a dedicated test database.
+The PostgreSQL database is `resolveit_db`. Flyway creates and evolves the schema. Use PostgreSQL integration tests with a dedicated test database.
 
 ```mermaid
 erDiagram
@@ -66,7 +66,7 @@ erDiagram
 
 The diagram shows keys and selected fields. The migrations include the remaining attributes and timestamps from the specification.
 
-- Normalize email and enforce uniqueness in MySQL. Use foreign keys and retain historical rows through deactivation.
+- Normalize email and enforce uniqueness in PostgreSQL. Use foreign keys and retain historical rows through deactivation.
 - Format the public reference from the database-generated ID and UTC creation year inside the creation transaction. The unique reference index backs searches and prevents duplicates. Allow the column to be temporarily null during the insert that obtains the ID. Roll back the transaction if assigning the reference fails.
 - Add an optimistic locking version to tickets to reject competing writes and return a conflict the client can recover from by refreshing. Enforce one feedback row per ticket with a unique constraint and constrain ratings to 1–5.
 - Preserve the category foreign key and store its name at ticket creation as a historical snapshot. The snapshot keeps the label visible even when an administrator renames or deactivates the category.

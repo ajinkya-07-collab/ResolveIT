@@ -60,3 +60,9 @@ Phases 2–12 were implemented in the Eclipse-importable Maven project after the
 - Started the packaged application against MySQL with the development profile. A headless Chromium run passed all three role dashboards, employee submission, admin assignment, engineer resolution, employee closure and feedback. The engineer flow included a 390-pixel viewport and verified mobile navigation. The run caught a select-default issue, which was corrected before rerunning the workflow.
 
 Phase 13 is prepared through GitHub Actions, a Dockerfile, Compose and the deployment guide. GitHub and the public host remain to be connected.
+
+## PostgreSQL hosting update
+
+Switched the runtime JDBC driver, Flyway module, schema, Compose service and GitHub Actions database to PostgreSQL. A clean Maven verification passed all four tests using H2 in PostgreSQL mode. The same four tests passed on a fresh PostgreSQL 17.12 instance, including Flyway migrations, Hibernate validation and the ticket workflow. Docker Compose configuration validation also passed.
+
+Existing MySQL records require a separate data export and import. The free hosting guide now pairs the Render web service with a Neon PostgreSQL database. Hosted verification remains pending.

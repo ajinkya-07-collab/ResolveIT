@@ -9,7 +9,7 @@ flowchart LR
     MVC["Spring MVC · controllers and DTOs"]
     SVC["Services · ownership, workflow and transactions"]
     REPO["Spring Data JPA · repositories"]
-    DB[("MySQL · resolveit_db")]
+    DB[("PostgreSQL · resolveit_db")]
     FLY["Flyway · versioned migrations"]
     AOP["Spring AOP · operational logging"]
     UI -->|Same-origin Fetch and JSON| SEC --> MVC --> SVC --> REPO --> DB

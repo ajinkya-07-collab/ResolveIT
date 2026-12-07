@@ -11,11 +11,11 @@ git remote add origin https://github.com/<owner>/<repository>.git
 git push -u origin main
 ```
 
-The Verify ResolveIT workflow builds frontend assets and runs the Maven suite on a dedicated MySQL 8.4 service. Keep local environment configuration and passwords outside Git.
+The Verify ResolveIT workflow builds frontend assets and runs the Maven suite on a dedicated PostgreSQL 17 service. Keep local environment configuration and passwords outside Git.
 
 ## Host the app
 
-Choose a host that accepts a GitHub repository or Dockerfile and provides a persistent MySQL 8 database, either directly or through a separate managed MySQL service. Check current costs and provider terms before provisioning. The Dockerfile builds the Java JAR using Maven Wrapper and copies it to a Java 21 runtime image.
+Choose a host that accepts a GitHub repository or Dockerfile and provides a persistent PostgreSQL database, either directly or through a separate managed PostgreSQL service. Check current costs and provider terms before provisioning. The Dockerfile builds the Java JAR using Maven Wrapper and copies it to a Java 21 runtime image.
 
 Configure these values through the host's environment settings.
 
@@ -35,10 +35,13 @@ Open the deployed HTTPS URL in a signed-out browser. Confirm registration and lo
 
 **ResolveIT — IT Helpdesk & Ticket Management System | GitHub | Live Demo**
 
-## Card-free hosting candidate
+## Free deployment with Render and Neon
 
-The Render Blueprint in `render.yaml` selects a **Free** Docker web service. It accepts the existing MySQL JDBC configuration through environment variables. Render may spin down an idle free service.
+The Blueprint in `render.yaml` deploys a **Free** Docker web service. Render may spin down the app when idle. The first request after a period of inactivity can take longer.
 
-For a card-free database, TiDB Cloud Starter in MySQL-compatible mode is a candidate. Choose a cluster with the free quota and leave consumption-based billing disabled. Create an empty schema. Use the JDBC connection details from the database provider and enable TLS with server identity verification. Confirm that the Render service can connect, Flyway applies both migrations, Hibernate validates the schema, and a ticket created through the public interface survives an application restart. TiDB Cloud compatibility remains to be verified against a provisioned cluster.
+1. Sign in to [Neon](https://console.neon.tech/) and create a project on its **Free** plan. Create a database named `resolveit_db` or use the default database. Copy the connection details for the **direct**, non-pooled host.
+2. In [Render](https://dashboard.render.com/), choose **New → Blueprint**, connect the ResolveIT GitHub repository and select the `main` branch. Confirm that the Blueprint selects a Free web service.
+3. Set `DB_URL` to `jdbc:postgresql://<neon-direct-host>:5432/<database>?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory`. Enter the Neon role and password separately as `DB_USERNAME` and `DB_PASSWORD`. Set the initial `ADMIN_EMAIL` and `ADMIN_PASSWORD` directly in Render.
+4. Deploy and wait for Flyway migration and application startup in the Render logs. Test registration, sign-in and the ticket workflow at the issued HTTPS URL. Add that URL to the README after verification.
 
-Enter the database and administrator credentials directly in Render's environment settings. Keep any provider-issued CA certificates and passwords out of the repository. Stop if either dashboard requires a paid plan.
+Choose Free plans and keep credentials out of GitHub and chat. No local Eclipse or PostgreSQL setup is needed for this deployment.

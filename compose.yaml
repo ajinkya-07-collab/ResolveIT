@@ -1,25 +1,24 @@
 services:
-  mysql:
-    image: mysql:8.4
+  postgres:
+    image: postgres:17-alpine
     environment:
-      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
-      MYSQL_DATABASE: resolveit_db
-      MYSQL_USER: resolveit
-      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      POSTGRES_DB: resolveit_db
+      POSTGRES_USER: resolveit
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
     volumes:
-      - resolveit-mysql:/var/lib/mysql
+      - resolveit-postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      test: ["CMD", "pg_isready", "-U", "resolveit", "-d", "resolveit_db"]
       interval: 5s
       timeout: 4s
       retries: 20
   app:
     build: .
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
     environment:
-      DB_URL: jdbc:mysql://mysql:3306/resolveit_db
+      DB_URL: jdbc:postgresql://postgres:5432/resolveit_db
       DB_USERNAME: resolveit
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
       ADMIN_EMAIL: ${ADMIN_EMAIL:?Set ADMIN_EMAIL}
@@ -27,4 +26,4 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
 volumes:
-  resolveit-mysql:
+  resolveit-postgres:

@@ -13,17 +13,17 @@ The app includes role dashboards, ticket assignment, SLA tracking, comments, act
 | Java and IDE | JDK 21, Eclipse IDE for Enterprise Java and Web Developers with Maven integration (m2e) |
 | Build | Maven Wrapper with Maven 3.9.11 |
 | Backend | Spring Boot 3.5.16 with Spring MVC, Security, Data JPA, Hibernate, Validation and AOP |
-| Database | MySQL 8.4 LTS, Connector/J and Flyway with MySQL support |
+| Database | PostgreSQL 17, PostgreSQL JDBC and Flyway |
 | Frontend | HTML5, Tailwind CSS 4, vanilla JavaScript ES6+, Fetch, JSON, Lucide, Chart.js 4 |
 | Frontend build | Node.js 24 LTS and npm. Bundle or vendor the browser assets locally. |
-| Testing | JUnit 5, Mockito, Spring Security Test, MockMvc, isolated MySQL integration tests and Postman |
+| Testing | JUnit 5, Mockito, Spring Security Test, MockMvc, isolated PostgreSQL integration tests and Postman |
 | Version control | Git locally. GitHub publication requires explicit approval. |
 
 Spring Boot manages compatible backend dependency versions. Pin frontend dependency versions in the npm lockfile once frontend implementation begins. Compile Tailwind CSS into Spring Boot's static assets so Eclipse can launch the app without a frontend development server.
 
 ## Windows 11 setup for Eclipse
 
-Install JDK 21, Eclipse with m2e, MySQL Server 8.4 and Git. Node.js and npm are needed for frontend asset development. A global Maven installation is optional because the project will include `mvnw.cmd`.
+Install JDK 21, Eclipse with m2e, PostgreSQL 17 and Git. Node.js and npm are needed for frontend asset development. A global Maven installation is optional because the project will include `mvnw.cmd`.
 
 Check your Windows installation in PowerShell.
 
@@ -31,29 +31,28 @@ Check your Windows installation in PowerShell.
 java -version
 javac -version
 git --version
-mysql --version
+psql --version
 node --version
 npm.cmd --version
 ```
 
-MySQL may be installed as a Windows service even if its CLI is missing from PATH. Check Eclipse under **Window → Preferences → Java → Installed JREs** and select a JDK 21 installation.
+PostgreSQL may be installed as a Windows service even if its CLI is missing from PATH. Check Eclipse under **Window → Preferences → Java → Installed JREs** and select a JDK 21 installation.
 
 Extract or clone the project, then use **File → Import → Maven → Existing Maven Projects** and select the `ResolveIT` folder. Eclipse generates its project metadata on import. Open `ResolveItApplication.java` and select **Run As → Java Application**. If Spring Tools is installed, **Run As → Spring Boot App** is also available.
 
 Set required environment variables under **Run → Run Configurations → Environment** for Eclipse launches. For PowerShell launches, set them in the same session that runs the wrapper. Configuration names are `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`. The database name is `resolveit_db`.
 
-Create the development database through MySQL Workbench or the MySQL client. Run these statements as a local MySQL administrator and substitute your own password.
+Create the development database through pgAdmin Query Tool or psql. Run these statements separately as a local PostgreSQL administrator and substitute your own password. If you previously used ResolveIT with MySQL, keep that database as a backup. PostgreSQL starts with a fresh database and this setup does not transfer existing records.
 
 ```sql
-CREATE DATABASE resolveit_db CHARACTER SET utf8mb4;
-CREATE USER 'resolveit'@'localhost' IDENTIFIED BY '<your-local-database-password>';
-GRANT ALL PRIVILEGES ON resolveit_db.* TO 'resolveit'@'localhost';
+CREATE ROLE resolveit LOGIN PASSWORD '<your-local-database-password>';
+CREATE DATABASE resolveit_db OWNER resolveit;
 ```
 
 Use these environment values in the Eclipse run configuration or PowerShell. The initializer creates one administrator on first start with the supplied email and password. Once the account exists, manage its password from the app.
 
 ```powershell
-$env:DB_URL = 'jdbc:mysql://localhost:3306/resolveit_db'
+$env:DB_URL = 'jdbc:postgresql://localhost:5432/resolveit_db'
 $env:DB_USERNAME = 'resolveit'
 $env:DB_PASSWORD = '<your-local-database-password>'
 $env:ADMIN_EMAIL = '<your-admin-email>'
@@ -68,7 +67,7 @@ Frontend assets are committed, so Eclipse can launch without Node. For styling o
 
 ## Testing
 
-`.\mvnw.cmd verify` runs unit tests and a workflow integration test against an isolated H2 database. To exercise MySQL, provision an empty dedicated database called `resolveit_test` and set `TEST_DB_URL`, `TEST_DB_USERNAME` and `TEST_DB_PASSWORD` before running the same command. Use a fresh test database on repeat runs. Never point integration tests at application data.
+`.\mvnw.cmd verify` runs unit tests and a workflow integration test against an isolated H2 database. To exercise PostgreSQL, provision an empty dedicated database called `resolveit_test` and set `TEST_DB_URL`, `TEST_DB_USERNAME` and `TEST_DB_PASSWORD` before running the same command. Use a fresh test database on repeat runs. Never point integration tests at application data.
 
 ## Project layout
 
@@ -89,7 +88,7 @@ Frontend assets are committed, so Eclipse can launch without Node. For styling o
 
 ## GitHub and public demo
 
-After the final verification phase, publish the complete source and documentation to GitHub and deploy the Spring Boot application with a supported MySQL instance. Prefer a no-cost host if a suitable option is available at deployment time. Confirm any cost before provisioning paid resources.
+After the final verification phase, publish the complete source and documentation to GitHub and deploy the Spring Boot application with a supported PostgreSQL instance. Prefer a no-cost host if a suitable option is available at deployment time. Confirm any cost before provisioning paid resources.
 
 Set production database and administrator credentials on the host, apply Flyway on startup, and use HTTPS with secure session cookies. Any public demo access will use limited-permission accounts and sample data. Add the GitHub and live HTTPS URLs to the README and verify the website from a signed-out session before using the links on a resume.
 

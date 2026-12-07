@@ -31,7 +31,7 @@ class WorkflowIntegrationTest {
     @DynamicPropertySource
     static void testDatabase(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", () -> System.getenv().getOrDefault("TEST_DB_URL",
-            "jdbc:h2:mem:resolveit;MODE=MySQL;DB_CLOSE_DELAY=-1"));
+            "jdbc:h2:mem:resolveit;MODE=PostgreSQL;DB_CLOSE_DELAY=-1"));
         registry.add("spring.datasource.username", () -> System.getenv().getOrDefault("TEST_DB_USERNAME","sa"));
         registry.add("spring.datasource.password", () -> System.getenv().getOrDefault("TEST_DB_PASSWORD",""));
     }
