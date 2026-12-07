@@ -34,3 +34,11 @@ Provision the database before starting the app. Flyway runs at startup before Hi
 Open the deployed HTTPS URL in a signed-out browser. Confirm registration and login from a new session. With separate employee, engineer and admin accounts, submit, assign, resolve and close a sample ticket. Verify restricted data returns an access error to unrelated accounts. Add the actual GitHub and HTTPS links to the README when those checks pass.
 
 **ResolveIT — IT Helpdesk & Ticket Management System | GitHub | Live Demo**
+
+## Card-free hosting candidate
+
+The Render Blueprint in `render.yaml` selects a **Free** Docker web service. It accepts the existing MySQL JDBC configuration through environment variables. Render may spin down an idle free service.
+
+For a card-free database, TiDB Cloud Starter in MySQL-compatible mode is a candidate. Choose a cluster with the free quota and leave consumption-based billing disabled. Create an empty schema. Use the JDBC connection details from the database provider and enable TLS with server identity verification. Confirm that the Render service can connect, Flyway applies both migrations, Hibernate validates the schema, and a ticket created through the public interface survives an application restart. TiDB Cloud compatibility remains to be verified against a provisioned cluster.
+
+Enter the database and administrator credentials directly in Render's environment settings. Keep any provider-issued CA certificates and passwords out of the repository. Stop if either dashboard requires a paid plan.

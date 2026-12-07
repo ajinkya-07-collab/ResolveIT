@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: resolveit
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: SECURE_COOKIES
+        value: "true"
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xmx256m"
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
