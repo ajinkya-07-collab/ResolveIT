@@ -1,0 +1,13 @@
+target/
+node_modules/
+.env
+.env.*
+application-local.properties
+application-local.yml
+.project
+.classpath
+.settings/
+.metadata/
+*.launch
+*.log
+*.tmp
